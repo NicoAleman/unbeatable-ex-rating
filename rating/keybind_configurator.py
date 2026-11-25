@@ -41,6 +41,26 @@ KEYBOARD_ROWS: list[list[tuple[str, int]]] = [
     [("A", 97), ("S", 115), ("D", 100), ("F", 102), ("G", 103), ("H", 104), ("J", 106), ("K", 107), ("L", 108), (";", 59), ("'", 39)],
     [("Z", 122), ("X", 120), ("C", 99), ("V", 118), ("B", 98), ("N", 110), ("M", 109), (",", 44), (".", 46), ("/", 47)],
 ]
+# None is an empty spacer so the up arrow sits above down.
+KeyCell = tuple[str, int] | None
+ARROW_KEY_ROWS: list[list[KeyCell]] = [
+    [None, ("↑", 273), None],
+    [("←", 276), ("↓", 274), ("→", 275)],
+]
+# Bottom row is 0 (two key widths) and ".". Key codes are Unity keypad values.
+NUMPAD_KEY_ROWS: list[list[tuple[str, int]]] = [
+    [("7", 263), ("8", 264), ("9", 265)],
+    [("4", 260), ("5", 261), ("6", 262)],
+    [("1", 257), ("2", 258), ("3", 259)],
+    [("0", 256), (".", 266)],
+]
+NUMPAD_BOTTOM_ROW_WEIGHTS = [2.0, 1.0]
+EXTRA_KEY_CODES = frozenset(
+    cell[1]
+    for row in (*ARROW_KEY_ROWS, *NUMPAD_KEY_ROWS)
+    for cell in row
+    if cell is not None
+)
 
 
 def load_rewired_keyboard_identifiers(

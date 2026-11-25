@@ -8,8 +8,13 @@ import json
 import streamlit as st
 
 from rating.keybind_configurator import (
+    ARROW_KEY_ROWS,
+    EXTRA_KEY_CODES,
     KEYBOARD_ROW_COUNT,
     KEYBOARD_ROWS,
+    NUMPAD_BOTTOM_ROW_WEIGHTS,
+    NUMPAD_KEY_ROWS,
+    KeyCell,
     LaneBindingState,
     apply_lane_bindings,
     cycle_lane_binding,
@@ -52,6 +57,8 @@ def _init_keybind_session_state() -> None:
         st.session_state.keybind_source_path = None
     if "keybind_upload_reset_id" not in st.session_state:
         st.session_state.keybind_upload_reset_id = 0
+    if "keybind_extra_open" not in st.session_state:
+        st.session_state.keybind_extra_open = False
 
 
 def _clear_keybind_config() -> None:
@@ -61,6 +68,7 @@ def _clear_keybind_config() -> None:
     st.session_state.keybind_loaded_file_id = None
     st.session_state.keybind_load_source = None
     st.session_state.keybind_source_path = None
+    st.session_state.keybind_extra_open = False
     st.session_state.keybind_upload_reset_id += 1
 
 
@@ -190,6 +198,53 @@ def build_keybind_keyboard_layout_css() -> str:
     }}
     .st-key-keybind-keyboard [class*="st-key-kb-row-"]:last-child {{
         margin-bottom: 0 !important;
+    }}
+    .st-key-keybind-extra {{
+        width: 100% !important;
+        margin-top: 0 !important;
+    }}
+    .st-key-keybind-extra > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        gap: calc((100% - {KEYBOARD_ROW_COUNT - 1} * {gap}px) / {KEYBOARD_ROW_COUNT}) !important;
+    }}
+    .st-key-keybind-extra > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
+        width: calc(25% - 0.75 * {gap}px) !important;
+        min-width: calc(25% - 0.75 * {gap}px) !important;
+        max-width: calc(25% - 0.75 * {gap}px) !important;
+        flex: 0 0 calc(25% - 0.75 * {gap}px) !important;
+    }}
+    .st-key-keybind-keyboard > [data-testid="stLayoutWrapper"]:has(.st-key-keybind-extra-toggle) {{
+        margin-top: -4px !important;
+        margin-bottom: -4px !important;
+    }}
+    .st-key-keybind-extra-toggle {{
+        width: 100% !important;
+        margin: 0 !important;
+    }}
+    .st-key-keybind-extra-toggle [data-testid="stLayoutWrapper"],
+    .st-key-keybind-extra-toggle [data-testid="stVerticalBlock"],
+    .st-key-keybind-extra-toggle [data-testid="stElementContainer"],
+    .st-key-keybind-extra-toggle .element-container,
+    .st-key-keybind-extra-toggle [data-testid="stButton"] {{
+        width: fit-content !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }}
+    .st-key-keybind-extra-toggle [data-testid="stButton"] button {{
+        width: auto !important;
+        white-space: nowrap !important;
+    }}
+    .st-key-keybind-extra-toggle [data-testid="stButton"] button:disabled {{
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
     }}
     """
 
@@ -537,6 +592,23 @@ def _render_key_button(label: str, key_code: int, binding: LaneBindingState) -> 
         )
 
 
+def _render_key_row(
+    row: list[KeyCell],
+    *,
+    row_key: str,
+    bindings: dict[int, LaneBindingState],
+    weights: list[float] | None = None,
+) -> None:
+    with st.container(key=row_key):
+        columns = st.columns(weights or [1.0] * len(row))
+        for column, cell in zip(columns, row, strict=True):
+            if cell is None:
+                continue
+            label, key_code = cell
+            with column:
+                _render_key_button(label, key_code, bindings.get(key_code))
+
+
 def _render_keyboard_row(
     row: list[tuple[str, int]],
     *,
@@ -597,12 +669,62 @@ def _render_action_row(
                 )
 
 
+def _extra_keys_selected(bindings: dict[int, LaneBindingState]) -> bool:
+    return any(bindings.get(key_code) for key_code in EXTRA_KEY_CODES)
+
+
+def _render_extra_keys(bindings: dict[int, LaneBindingState]) -> None:
+    with st.container(key="keybind-extra"):
+        arrow_col, numpad_col = st.columns(2, vertical_alignment="center")
+        with arrow_col:
+            with st.container(key="keybind-arrows"):
+                for row_index, row in enumerate(ARROW_KEY_ROWS):
+                    _render_key_row(
+                        row,
+                        row_key=f"kb-row-arrow-{row_index}",
+                        bindings=bindings,
+                    )
+        with numpad_col:
+            with st.container(key="keybind-numpad"):
+                last_index = len(NUMPAD_KEY_ROWS) - 1
+                for row_index, row in enumerate(NUMPAD_KEY_ROWS):
+                    _render_key_row(
+                        row,
+                        row_key=f"kb-row-numpad-{row_index}",
+                        bindings=bindings,
+                        weights=NUMPAD_BOTTOM_ROW_WEIGHTS if row_index == last_index else None,
+                    )
+
+
+def _render_extra_keys_section(bindings: dict[int, LaneBindingState]) -> None:
+    locked_open = _extra_keys_selected(bindings)
+    if locked_open:
+        st.session_state.keybind_extra_open = True
+    revealed = bool(st.session_state.keybind_extra_open)
+    with st.container(key="keybind-extra-toggle"):
+        label = (
+            "Hide arrow keys and numpad ▴"
+            if revealed
+            else "Show arrow keys and numpad ▾"
+        )
+        if st.button(
+            label,
+            key="keybind-extra-toggle-button",
+            disabled=locked_open,
+        ):
+            st.session_state.keybind_extra_open = not revealed
+            st.rerun()
+    if revealed:
+        _render_extra_keys(bindings)
+
+
 def _render_keyboard_grid(bindings: dict[int, LaneBindingState]) -> None:
     with st.container(key="keybind-keyboard"):
         for row_index, row in enumerate(KEYBOARD_ROWS):
             row_container = st.container(key=f"kb-row-{row_index}")
             with row_container:
                 _render_keyboard_row(row, row_index=row_index, bindings=bindings)
+        _render_extra_keys_section(bindings)
 
 
 def _render_source_picker() -> None:

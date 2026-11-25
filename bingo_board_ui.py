@@ -375,8 +375,8 @@ def _player_crit_disabled_row_html(entry: BingoChartLeaderboardEntry | None) -> 
     return (
         '<div class="bingo-cell-crit-row">'
         '<span class="bingo-cell-crit-disabled">CRIT DISABLED</span>'
-        "</div>"
-    )
+            "</div>"
+        )
 
 
 def _ordinal_rank(rank: int) -> str:
@@ -1573,7 +1573,7 @@ def _leader_block_html(standing: BingoCellStanding) -> str:
     return (
         '<div class="bingo-cell-leader">'
         f'<div class="bingo-cell-leader-team" style="color:{color};">{team_text}</div>'
-        f'<div class="bingo-cell-leader-score">{score_text}</div>'
+            f'<div class="bingo-cell-leader-score">{score_text}</div>'
         "</div>"
     )
 
@@ -3374,7 +3374,7 @@ def _render_bingo_scoreboard(
           }}
           .bingo-scoreboard th,
           .bingo-scoreboard td {{
-            text-align: center;
+        text-align: center;
             vertical-align: middle;
             padding: 0.55rem 0.2rem;
           }}
@@ -3795,7 +3795,7 @@ def _render_bingo_activity_feed(*, settings: BingoSettings) -> None:
           }}
           .bingo-activity-feed {{
         display: flex;
-            flex-direction: column;
+        flex-direction: column;
             gap: var(--bingo-activity-item-gap);
             width: 100%;
           }}
@@ -3809,7 +3809,7 @@ def _render_bingo_activity_feed(*, settings: BingoSettings) -> None:
             align-items: stretch;
             column-gap: 0.4rem;
             min-height: var(--bingo-activity-item-height);
-            box-sizing: border-box;
+        box-sizing: border-box;
             padding: 0.7rem 0.9rem 0.7rem 0.85rem;
             border-radius: 0.65rem;
             border: 1px solid rgba(120, 190, 255, 0.14);
@@ -4876,8 +4876,8 @@ html, body {{
     vertical-align: middle;
 }}
 .bingo-chart-modal-table th {{
-    font-size: 0.82rem;
-    font-weight: 700;
+        font-size: 0.82rem;
+        font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: rgba(234, 234, 234, 0.62);
@@ -4976,7 +4976,7 @@ def _render_bingo_player_scores_launch(
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
-            line-height: 1.2;
+        line-height: 1.2;
           }}
           .bingo-player-scores-open-btn:hover {{
             background: rgba(24, 32, 58, 0.98);
@@ -5155,8 +5155,8 @@ html, body {{
     position: fixed;
     inset: 0;
     z-index: 1;
-    align-items: center;
-    justify-content: center;
+        align-items: center;
+        justify-content: center;
     padding: 1.5rem;
     box-sizing: border-box;
 }}
@@ -5370,7 +5370,7 @@ def _render_bingo_chart_completions(
                 font-size: 1rem;
                 font-weight: 700;
                 cursor: pointer;
-                line-height: 1.2;
+        line-height: 1.2;
               }}
               .bingo-completions-open-btn:hover {{
                 background: rgba(24, 32, 58, 0.98);
@@ -6007,7 +6007,7 @@ html, body {{
 .bingo-chart-modal-backdrop {{
     position: absolute;
     inset: 0;
-    border: none;
+        border: none;
     background: rgba(4, 8, 20, 0.72);
     cursor: pointer;
 }}
@@ -6056,7 +6056,7 @@ html, body {{
     overflow-x: auto;
 }}
 .bingo-chart-modal-table {{
-    width: 100%;
+        width: 100%;
     border-collapse: collapse;
     color: #eaeaea;
 }}
@@ -6293,7 +6293,7 @@ def _render_bingo_point_counts(
                 color: rgba(245, 245, 245, 0.96);
                 font-family: "Source Sans Pro", "Segoe UI", sans-serif;
                 font-size: 1rem;
-                font-weight: 700;
+        font-weight: 700;
                 cursor: pointer;
                 line-height: 1.2;
                 white-space: nowrap;
@@ -6921,7 +6921,7 @@ def _render_bingo_activity_feed_header(*, settings: BingoSettings) -> None:
               }}
               .bingo-activity-title {{
                 font-size: 1.625rem;
-                font-weight: 600;
+        font-weight: 600;
                 color: rgb(250, 250, 250);
                 line-height: 1.2;
               }}
@@ -9589,7 +9589,7 @@ def _render_bingo_board_fragment(
         highlight_player_id = (
             view_player.player_id if view_player is not None else None
         )
-        st.markdown(
+    st.markdown(
             """
             <style>
             .st-key-bingo_board_stat_buttons {
@@ -9603,7 +9603,7 @@ def _render_bingo_board_fragment(
             }
             </style>
             """,
-            unsafe_allow_html=True,
+        unsafe_allow_html=True,
         )
         with st.container(key="bingo_board_stat_buttons"):
             completions_col, points_col = st.columns(2)
@@ -9790,4 +9790,4 @@ def render_bingo_board() -> None:
                 settings=settings,
                 charts=charts,
                 completed_days=completed_days,
-            )
+    )
