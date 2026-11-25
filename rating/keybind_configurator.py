@@ -24,6 +24,14 @@ LANE_ACTION_IDS = {ACTION_ID_DOWN, ACTION_ID_UP}
 DEFAULT_INPUT_BINDINGS_PATH = (
     Path.home() / "AppData" / "LocalLow" / "D-CELL GAMES" / "UNBEATABLE" / "SYSTEM" / "Input-Bindings.json"
 )
+BUNDLED_DEFAULT_INPUT_BINDINGS_PATH = PROJECT_ROOT / "resources" / "default_input_bindings.json"
+# F/J down, D/K up. Key codes match KEYBOARD_ROWS.
+DEFAULT_LANE_KEYBINDS: dict[int, LaneBinding] = {
+    102: "down",
+    106: "down",
+    100: "up",
+    107: "up",
+}
 
 # US QWERTY rows: (display label, Rewired/Unity key code). Omits `, \\, and Space.
 KEYBOARD_ROW_COUNT = 12
@@ -144,7 +152,14 @@ def save_input_bindings_file(path: Path, data: dict[str, str]) -> None:
 
 
 def load_input_bindings_file(path: Path) -> dict[str, str]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def load_default_input_bindings(
+    path: Path = BUNDLED_DEFAULT_INPUT_BINDINGS_PATH,
+) -> dict[str, str]:
+    """Bundled Input-Bindings.json with F/J bound to down and D/K bound to up."""
+    return apply_lane_bindings(load_input_bindings_file(path), DEFAULT_LANE_KEYBINDS)
 
 
 def cycle_lane_binding(current: LaneBindingState) -> LaneBindingState:

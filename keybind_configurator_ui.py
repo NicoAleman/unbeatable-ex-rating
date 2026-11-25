@@ -13,6 +13,7 @@ from rating.keybind_configurator import (
     LaneBindingState,
     apply_lane_bindings,
     cycle_lane_binding,
+    load_default_input_bindings,
     parse_lane_bindings,
     serialize_input_bindings,
 )
@@ -61,6 +62,22 @@ def _clear_keybind_config() -> None:
     st.session_state.keybind_load_source = None
     st.session_state.keybind_source_path = None
     st.session_state.keybind_upload_reset_id += 1
+
+
+def _load_default_keybinds() -> None:
+    try:
+        data = load_default_input_bindings()
+        parse_lane_bindings(data)
+    except (OSError, KeyError, json.JSONDecodeError, TypeError, ValueError) as error:
+        st.error(f"Could not load the default bindings: {error}")
+        return
+
+    _load_keybind_file(
+        data,
+        file_id="default-input-bindings",
+        source="default",
+    )
+    st.rerun()
 
 
 def _load_keybind_from_upload(file_name: str, file_bytes: bytes) -> None:
@@ -601,6 +618,11 @@ def _render_source_picker() -> None:
                 file_id = f"upload:{uploaded.name}:{len(file_bytes)}:{hash(file_bytes)}"
                 if st.session_state.keybind_loaded_file_id != file_id:
                     _load_keybind_from_upload(uploaded.name, file_bytes)
+            if st.button(
+                "Use Default Input-Bindings.json",
+                key="keybind-use-default",
+            ):
+                _load_default_keybinds()
     else:
         with st.container(key="keybind-source-loaded"):
             st.caption("Loaded `Input-Bindings.json`")

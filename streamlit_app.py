@@ -706,6 +706,13 @@ st.markdown(
         max-width: 100% !important;
         margin: 0.75rem 0 1.25rem 0 !important;
     }}
+    .st-key-keybind-source-picker [data-testid="stButton"] {{
+        margin-top: 0.35rem !important;
+    }}
+    .st-key-keybind-source-picker [data-testid="stButton"] button {{
+        width: auto !important;
+        white-space: nowrap !important;
+    }}
     .st-key-keybind-source-picker [data-testid="stVerticalBlockBorderWrapper"],
     .st-key-keybind-source-picker [data-testid="stVerticalBlock"] {{
         width: 100% !important;
